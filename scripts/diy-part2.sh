@@ -27,3 +27,10 @@ sed -i "s/timezone='UTC'/timezone='CST-8'/g" package/base-files/files/bin/config
 if ! grep -q "zonename='Asia/Shanghai'" package/base-files/files/bin/config_generate; then
   sed -i "/timezone='CST-8'/a\\\t\tset system.@system[-1].zonename='Asia/Shanghai'" package/base-files/files/bin/config_generate
 fi
+
+echo "=== [diy-part2] Fixing luci-app-wol strict-mode undeclared variable bug ==="
+LUCI_WOL="feeds/luci/applications/luci-app-wol/root/usr/share/rpcd/ucode/luci.wol"
+if [ -f "$LUCI_WOL" ]; then
+  sed -i 's/^\([[:space:]]*\)parts = map(/\1const parts = map(/' "$LUCI_WOL"
+  grep -n "parts = map(" "$LUCI_WOL" || true
+fi

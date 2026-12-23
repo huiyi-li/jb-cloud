@@ -123,6 +123,11 @@ uci -q delete dropbear.main.Interface || true
 uci -q delete dropbear.@dropbear[0].Interface || true
 uci set firewall.nikkizone.input='ACCEPT' 2>/dev/null || true
 
+# Fallback fix for luci-app-wol strict-mode undeclared variable bug
+if [ -f /usr/share/rpcd/ucode/luci.wol ]; then
+  sed -i 's/^\([[:space:]]*\)parts = map(/\1const parts = map(/' /usr/share/rpcd/ucode/luci.wol
+fi
+
 # Ensure CPU schedutil (1.2GHz idle -> 1.8GHz load boost) & nikki TPROXY + offline-safe local preference + CN bypass + fast CN DNS
 uci set cpufreq.cpufreq.governor0='schedutil' 2>/dev/null || true
 uci set cpufreq.cpufreq.minfreq0='1200000' 2>/dev/null || true
